@@ -120,10 +120,10 @@
             <plugin>
                 <groupId>com.google.cloud.tools</groupId>
                 <artifactId>jib-maven-plugin</artifactId>
-                <version>3.5.2</version>
+                <version>3.5.4</version>
                 <configuration>
                     <to>
-                        <image>sabah7/${project.artifactId}:s6</image>
+                        <image>sabah7/${project.artifactId}:s8</image>
                     </to>
                 </configuration>
             </plugin>
