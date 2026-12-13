@@ -27,7 +27,7 @@ public class CustomerMapper {
     public static CustomerDetailsDTO mapToCustomerDetailsDTO(Customer customer, CustomerDetailsDTO customerDetailsDTO){
         customerDetailsDTO.setName(customer.getName());
         customerDetailsDTO.setEmail(customer.getEmail());
-        customerDetailsDTO.setMobileNumber(customerDetailsDTO.getMobileNumber());
+        customerDetailsDTO.setMobileNumber(customer.getMobileNumber());
         return customerDetailsDTO;
     }
 
