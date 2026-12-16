@@ -29,7 +29,7 @@ public class CustomersServiceImpl implements ICustomersService {
     private LoansClient loansClient;
 
     @Override
-    public CustomerDetailsDTO fetchCustomerDetails(String mobileNumber) {
+    public CustomerDetailsDTO fetchCustomerDetails(String mobileNumber, String correlationId) {
         Customer customer = customerRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber)
         );
@@ -40,10 +40,10 @@ public class CustomersServiceImpl implements ICustomersService {
         CustomerDetailsDTO CustomerDetailsDTO = CustomerMapper.mapToCustomerDetailsDTO(customer, new CustomerDetailsDTO());
         CustomerDetailsDTO.setAccountsDTO(AccountsMapper.maptoAccountsDTO(accounts, new AccountsDTO()));
 
-        ResponseEntity<LoansDTO> LoansDTOResponseEntity = loansClient.fetchLoanDetails(mobileNumber);
+        ResponseEntity<LoansDTO> LoansDTOResponseEntity = loansClient.fetchLoanDetails(correlationId,mobileNumber);
         CustomerDetailsDTO.setLoansDTO(LoansDTOResponseEntity.getBody());
 
-        ResponseEntity<CardsDTO> CardsDTOResponseEntity = cardsClient.fetchCardDetails(mobileNumber);
+        ResponseEntity<CardsDTO> CardsDTOResponseEntity = cardsClient.fetchCardDetails(correlationId,mobileNumber);
         CustomerDetailsDTO.setCardsDTO(CardsDTOResponseEntity.getBody());
 
         return CustomerDetailsDTO;
