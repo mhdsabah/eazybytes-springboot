@@ -7,6 +7,7 @@ import com.eazybytes.cards.dto.CardsDTO;
 import com.eazybytes.cards.dto.ErrorResponseDTO;
 import com.eazybytes.cards.dto.ResponseDTO;
 import com.eazybytes.cards.service.ICardsService;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -203,11 +204,22 @@ public class CardsController {
             )
     }
     )
+    @Bulkhead(name="getBuildInfo",fallbackMethod = "getBuildInfoFallback")
     @GetMapping("/build-info")
-    public ResponseEntity<String> getBuildInfo(){
+    public ResponseEntity<String> getBuildInfo() throws InterruptedException{
+        logger.debug("getBuildInfo() method invoked");
+        Thread.sleep(6000);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(buildInfo);
     }
+
+    public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
+        logger.debug("getBuildInfoFallback method invoked");
+        return ResponseEntity.status(HttpStatus.OK)
+                .body("GetBuildInfo API Fallback - Too many concurrent request, please try again later");
+    }
+
+
 
     @Operation(
             summary = "Get Java version",
