@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 @HttpServiceFallback(value = LoansFallback.class,group = "loans")
 public class LoansFallback {
-    public ResponseEntity<LoansDTO> fetchLoanDetails(String correlationId, String mobileNumber){
+    public ResponseEntity<LoansDTO> fetchLoanDetails(String mobileNumber){
         return null;
     }
 }

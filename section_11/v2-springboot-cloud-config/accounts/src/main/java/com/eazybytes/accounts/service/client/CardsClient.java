@@ -13,7 +13,6 @@ public interface CardsClient {
 //    what declared here should match whats in cards controller -- path and return type
     @GetExchange(value = "/fetch", accept = "application/json")
     ResponseEntity<CardsDTO> fetchCardDetails(
-            @RequestHeader("eazybank-correlation-id") String correlationId,
             @RequestParam String mobileNumber);
 
 }

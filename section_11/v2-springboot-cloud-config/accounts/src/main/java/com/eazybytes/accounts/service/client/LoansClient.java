@@ -14,7 +14,6 @@ public interface LoansClient {
 
     @GetExchange(value = "/fetch" , accept = "application/json")
     public ResponseEntity<LoansDTO> fetchLoanDetails(
-            @RequestHeader("eazybank-correlation-id") String correlationId,
             @RequestParam String mobileNumber);
 
 }

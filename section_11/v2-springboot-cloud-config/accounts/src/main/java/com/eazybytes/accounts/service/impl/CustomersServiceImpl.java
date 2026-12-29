@@ -32,7 +32,7 @@ public class CustomersServiceImpl implements ICustomersService {
     private static final Logger logger = LoggerFactory.getLogger(CustomersServiceImpl.class);
 
     @Override
-    public CustomerDetailsDTO fetchCustomerDetails(String mobileNumber, String correlationId) {
+    public CustomerDetailsDTO fetchCustomerDetails(String mobileNumber) {
 
         logger.debug("Looking up customer details for the mobileNumber:{}",mobileNumber);
         Customer customer = customerRepository.findByMobileNumber(mobileNumber).orElseThrow(
@@ -45,7 +45,7 @@ public class CustomersServiceImpl implements ICustomersService {
         CustomerDetailsDTO CustomerDetailsDTO = CustomerMapper.mapToCustomerDetailsDTO(customer, new CustomerDetailsDTO());
         CustomerDetailsDTO.setAccountsDTO(AccountsMapper.maptoAccountsDTO(accounts, new AccountsDTO()));
         logger.debug("Calling loans service for the mobileNumber:{}",mobileNumber);
-        ResponseEntity<LoansDTO> LoansDTOResponseEntity = loansClient.fetchLoanDetails(correlationId,mobileNumber);
+        ResponseEntity<LoansDTO> LoansDTOResponseEntity = loansClient.fetchLoanDetails(mobileNumber);
         if (LoansDTOResponseEntity != null){
             CustomerDetailsDTO.setLoansDTO(LoansDTOResponseEntity.getBody());
         }
@@ -54,7 +54,7 @@ public class CustomersServiceImpl implements ICustomersService {
         }
 
         logger.debug("Calling cards service for the mobileNumber:{}",mobileNumber);
-        ResponseEntity<CardsDTO> CardsDTOResponseEntity = cardsClient.fetchCardDetails(correlationId,mobileNumber);
+        ResponseEntity<CardsDTO> CardsDTOResponseEntity = cardsClient.fetchCardDetails(mobileNumber);
         if (CardsDTOResponseEntity != null){
             CustomerDetailsDTO.setCardsDTO(CardsDTOResponseEntity.getBody());
         }

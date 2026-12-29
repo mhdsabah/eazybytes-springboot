@@ -101,7 +101,6 @@ public class CardsController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<CardsDTO> fetchCardDetails(
-            @RequestHeader("eazybank-correlation-id") String correlationId,
             @RequestParam  @Pattern(regexp = "^$|[0-9]{10}", message = "Mobile number must be a 10-digit number")
                                                      String mobileNumber){
         logger.info("Fetching card details for mobileNumber: {}", mobileNumber);
