@@ -9,6 +9,8 @@ import com.eazybytes.loans.mapper.LoansMapper;
 import com.eazybytes.loans.repository.LoansRepository;
 import com.eazybytes.loans.service.ILoansService;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -19,17 +21,23 @@ import java.util.Random;
 public class LoansServiceImpl implements ILoansService {
 
     private LoansRepository loansRepository;
+    private static final Logger logger = LoggerFactory.getLogger(LoansServiceImpl.class);
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
      */
     @Override
     public void createLoan(String mobileNumber) {
+
         Optional<Loans> optionalLoans= loansRepository.findByMobileNumber(mobileNumber);
         if(optionalLoans.isPresent()){
+            logger.warn("Loan already registered with mobileNumber: {}", mobileNumber);
             throw new LoanAlreadyExistsException("Loan already registered with given mobileNumber "+mobileNumber);
         }
-        loansRepository.save(createNewLoan(mobileNumber));
+
+        Loans newLoan = loansRepository.save(createNewLoan(mobileNumber));
+        logger.debug("Created loan details with loanNumber{} for mobileNumber: {}",
+                newLoan.getLoanNumber(),mobileNumber);
     }
 
     /**
@@ -63,15 +71,16 @@ public class LoansServiceImpl implements ILoansService {
 
     /**
      *
-     * @param LoansDTO - LoansDTO Object
+     * @param loansDTO - LoansDTO Object
      * @return boolean indicating if the update of loan details is successful or not
      */
     @Override
-    public boolean updateLoan(LoansDTO LoansDTO) {
-        Loans loans = loansRepository.findByLoanNumber(LoansDTO.getLoanNumber()).orElseThrow(
-                () -> new ResourceNotFoundException("Loan", "LoanNumber", LoansDTO.getLoanNumber()));
-        LoansMapper.mapToLoans(LoansDTO, loans);
+    public boolean updateLoan(LoansDTO loansDTO) {
+        Loans loans = loansRepository.findByLoanNumber(loansDTO.getLoanNumber()).orElseThrow(
+                () -> new ResourceNotFoundException("Loan", "LoanNumber", loansDTO.getLoanNumber()));
+        LoansMapper.mapToLoans(loansDTO, loans);
         loansRepository.save(loans);
+        logger.debug("Updated loan with loanNumber: {}", loansDTO.getLoanNumber());
         return  true;
     }
 
@@ -85,6 +94,7 @@ public class LoansServiceImpl implements ILoansService {
                 () -> new ResourceNotFoundException("Loan", "mobileNumber", mobileNumber)
         );
         loansRepository.deleteById(loans.getLoanId());
+        logger.debug("Deleted loan with loanNumber: {}", loans.getLoanNumber());
         return true;
     }
 

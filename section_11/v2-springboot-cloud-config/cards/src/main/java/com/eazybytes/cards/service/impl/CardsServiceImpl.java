@@ -9,6 +9,8 @@ import com.eazybytes.cards.mapper.CardsMapper;
 import com.eazybytes.cards.repository.CardsRepository;
 import com.eazybytes.cards.service.ICardsService;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.smartcardio.Card;
@@ -21,16 +23,20 @@ import java.util.Random;
 public class CardsServiceImpl implements ICardsService {
 
     private CardsRepository cardsRepository;
+    private static final Logger logger = LoggerFactory.getLogger(CardsServiceImpl.class);
 
     @Override
     public void createCard(String mobileNumber) {
 
         Optional<Cards> optionalCard = cardsRepository.findByMobileNumber(mobileNumber);
         if (optionalCard.isPresent()){
+            logger.warn("Card already registered with mobileNumber: {}", mobileNumber);
             throw new CardAlreadyExistsException("Card with number "+mobileNumber +" is already registered");
         }
 
-        cardsRepository.save(createNewCard(mobileNumber));
+        Cards newCard = cardsRepository.save(createNewCard(mobileNumber));
+        logger.debug("Created new card with cardNumber: {} for mobileNumber: {}",
+                newCard.getCardNumber(), mobileNumber);
 
 
     }
@@ -69,6 +75,7 @@ public class CardsServiceImpl implements ICardsService {
         );
         CardsMapper.mapToCards(cardsDTO,cards);
         cardsRepository.save(cards);
+        logger.debug("Updated card with cardNumber: {}", cardsDTO.getCardNumber());
         return true;
     }
 
@@ -79,6 +86,7 @@ public class CardsServiceImpl implements ICardsService {
                 ()->new ResourceNotFoundException("Card", "mobileNumber",mobileNumber)
         );
         cardsRepository.deleteById(card.getCardId());
+        logger.debug("Deleted card with cardNumber: {}", card.getCardNumber());
         return true;
     }
 

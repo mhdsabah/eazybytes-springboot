@@ -60,8 +60,9 @@ public class CustomerController {
             @RequestHeader("eazybank-correlation-id") String correlationId,
             @RequestParam @Pattern(regexp="(^$|[0-9]{10})",message = "Mobile number must be 10 digits")
                                                                    String mobileNumber){
-        logger.debug("eazyBank-correlation-id found:{}",correlationId);
+        logger.info("Fetching customer details for the mobileNumber:{}",mobileNumber);
         CustomerDetailsDTO customerDetailsDTO = iCustomersService.fetchCustomerDetails(mobileNumber,correlationId);
+        logger.info("Successfully fetched customer details for the mobileNumber:{}",mobileNumber);
         return ResponseEntity.status(HttpStatus.SC_OK).body(customerDetailsDTO);
     }
 }

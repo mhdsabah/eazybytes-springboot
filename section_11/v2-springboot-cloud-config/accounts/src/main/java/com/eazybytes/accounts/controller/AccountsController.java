@@ -73,7 +73,9 @@ public class AccountsController {
     )
     @PostMapping("/create")
     public ResponseEntity<ResponseDTO> createAccount(@Valid @RequestBody CustomerDTO customerDTO){
+        logger.info("Creating account for mobileNumber:{}",customerDTO.getMobileNumber());
         iAccountsService.CreateAccount(customerDTO);
+        logger.info("Successfully created account for mobileNumber:{}",customerDTO.getMobileNumber());
 
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -104,6 +106,7 @@ public class AccountsController {
     public ResponseEntity<CustomerDTO> fetchAccountDetails(@RequestParam 
                             @Pattern(regexp = "^$|[0-9]{10}", message = "Account number must be a 10-digit number")
                             String mobileNumber){
+        logger.info("Fetching account details for mobileNumber:{}",mobileNumber);
         CustomerDTO customerDTO =  iAccountsService.fetchAccount(mobileNumber);
 
         return ResponseEntity.status(HttpStatus.OK)
@@ -135,12 +138,14 @@ public class AccountsController {
     )
     @PutMapping ("/update")
     public ResponseEntity<ResponseDTO> updateAccountDetails(@Valid @RequestBody CustomerDTO customerDTO){
+        logger.info("Updating account details for mobileNumber:{}",customerDTO.getMobileNumber());
         boolean isUpdated = iAccountsService.updateAccount(customerDTO);
-
         if (isUpdated) {
+            logger.info("Successfully updated account details for mobileNumber:{}",customerDTO.getMobileNumber());
             return ResponseEntity.status(HttpStatus.OK)
                     .body(new ResponseDTO(AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200));
         } else {
+            logger.warn("failed to update account details for mobileNumber:{}",customerDTO.getMobileNumber());
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ResponseDTO(AccountsConstants.STATUS_417, AccountsConstants.MESSAGE_417_UPDATE));
         }
@@ -172,12 +177,15 @@ public class AccountsController {
     public ResponseEntity<ResponseDTO> deleteAccountDetails(@RequestParam 
                         @Pattern(regexp = "^$|[0-9]{10}", message = "Account number must be a 10-digit number")
                         String mobileNumber){
+        logger.info("Deleting account details for the mobileNumber:{}",mobileNumber);
         boolean isDeleted = iAccountsService.deleteAccount(mobileNumber);
 
         if (isDeleted) {
+            logger.info("Deleting account details for the mobileNumber:{}",mobileNumber);
             return ResponseEntity.status(HttpStatus.OK)
                     .body(new ResponseDTO(AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200));
         } else {
+            logger.warn("Failed to delete account details for the mobileNumber:{}",mobileNumber);
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ResponseDTO(AccountsConstants.STATUS_417, AccountsConstants.MESSAGE_417_DELETE));
         }

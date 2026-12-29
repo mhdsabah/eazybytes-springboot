@@ -74,9 +74,9 @@ public class CardsController {
     public ResponseEntity<ResponseDTO> createCard(@RequestParam
                                                   @Pattern(regexp = "^$|[0-9]{10}", message = "Mobile number must be a 10-digit number")
                                                   String mobileNumber){
-
+        logger.info("Creating cards for mobileNumber:{}",mobileNumber);
         cardsService.createCard(mobileNumber);
-
+        logger.info("Successfully created card for mobileNumber: {}", mobileNumber);
         return ResponseEntity.status(HttpStatus.CREATED).
                 body(new ResponseDTO(CardsConstants.STATUS_201,CardsConstants.MESSAGE_201));
 
@@ -104,9 +104,9 @@ public class CardsController {
             @RequestHeader("eazybank-correlation-id") String correlationId,
             @RequestParam  @Pattern(regexp = "^$|[0-9]{10}", message = "Mobile number must be a 10-digit number")
                                                      String mobileNumber){
-        logger.debug("eazyBank-correlation-id found:{}",correlationId);
+        logger.info("Fetching card details for mobileNumber: {}", mobileNumber);
         CardsDTO cardsDTO = cardsService.fetchCard(mobileNumber);
-
+        logger.info("Successfully fetched card details for mobileNumber: {}", mobileNumber);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(cardsDTO);
     }
@@ -134,14 +134,17 @@ public class CardsController {
     })
     @PutMapping("/update")
     public ResponseEntity<ResponseDTO> updateCardDetails(@Valid  @RequestBody CardsDTO cardsDTO){
+        logger.info("Updating card details for cardNumber: {}", cardsDTO.getCardNumber());
         Boolean isUpdated = cardsService.updateCardDetails(cardsDTO);
 
         if (isUpdated){
+            logger.info("Successfully updated card details for cardNumber: {}", cardsDTO.getCardNumber());
             return ResponseEntity.status(HttpStatus.OK)
                     .body(new ResponseDTO(CardsConstants.STATUS_200,CardsConstants.MESSAGE_200));
 
         }
         else{
+            logger.warn("Failed to update card details for cardNumber: {}", cardsDTO.getCardNumber());
             return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
                     .body(new ResponseDTO(CardsConstants.STATUS_417 , CardsConstants.MESSAGE_417_UPDATE));
 
@@ -173,13 +176,16 @@ public class CardsController {
     public ResponseEntity<ResponseDTO> deleteCardDetails(@RequestParam
 
                                                          String mobileNumber){
+        logger.info("Deleting card details for mobileNumber: {}", mobileNumber);
         Boolean isDeleted = cardsService.deleteCardDetails(mobileNumber);
         if (isDeleted){
+            logger.info("Successfully deleted card details for mobileNumber: {}", mobileNumber);
             return ResponseEntity.status(HttpStatus.OK)
                     .body(new ResponseDTO(CardsConstants.STATUS_200,CardsConstants.MESSAGE_200));
 
         }
         else{
+            logger.warn("Failed to delete card details for mobileNumber: {}", mobileNumber);
             return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
                     .body(new ResponseDTO(CardsConstants.STATUS_417 , CardsConstants.MESSAGE_417_DELETE));
 

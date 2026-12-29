@@ -8,6 +8,8 @@ import java.util.Random;
 import com.eazybytes.accounts.dto.AccountsDTO;
 import com.eazybytes.accounts.exception.ResourceNotFoundException;
 import com.eazybytes.accounts.mapper.AccountsMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,7 @@ public class AccountsServiceImpl implements IAccountsService {
 
     private AccountsRepository accountsRepository;
     private CustomerRepository customerRepository;
+    private static final Logger logger = LoggerFactory.getLogger(IAccountsService.class);
 
     @Override
     public void CreateAccount(CustomerDTO customerDTO) {
@@ -86,6 +89,7 @@ public class AccountsServiceImpl implements IAccountsService {
         AccountsDTO accountsDTO = customerDTO.getAccountsDTO();
         
         if (accountsDTO != null){
+            logger.debug("Updating account with accountNumber:{}",accountsDTO.getAccountNumber());
             Accounts accounts = accountsRepository.findById(accountsDTO.getAccountNumber()).orElseThrow(
                     ()->new ResourceNotFoundException("Account","accountNumber",accountsDTO.getAccountNumber().toString())
             );
@@ -113,7 +117,7 @@ public class AccountsServiceImpl implements IAccountsService {
         );
         accountsRepository.deleteByCustomerId(customer.getCustomerId());
         customerRepository.deleteById(customer.getCustomerId());
-
+        logger.debug("Deleted account and customer records for customerId:{}", customer.getCustomerId());
         return true;
 
     }
