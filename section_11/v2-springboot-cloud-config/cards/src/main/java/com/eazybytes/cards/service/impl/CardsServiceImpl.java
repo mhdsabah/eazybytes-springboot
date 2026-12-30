@@ -8,6 +8,7 @@ import com.eazybytes.cards.exception.ResourceNotFoundException;
 import com.eazybytes.cards.mapper.CardsMapper;
 import com.eazybytes.cards.repository.CardsRepository;
 import com.eazybytes.cards.service.ICardsService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +25,7 @@ public class CardsServiceImpl implements ICardsService {
 
     private CardsRepository cardsRepository;
     private static final Logger logger = LoggerFactory.getLogger(CardsServiceImpl.class);
+    private MeterRegistry meterRegistry;
 
     @Override
     public void createCard(String mobileNumber) {
@@ -37,6 +39,7 @@ public class CardsServiceImpl implements ICardsService {
         Cards newCard = cardsRepository.save(createNewCard(mobileNumber));
         logger.debug("Created new card with cardNumber: {} for mobileNumber: {}",
                 newCard.getCardNumber(), mobileNumber);
+        meterRegistry.counter("cards.operations","operation","created").increment();
 
 
     }
@@ -76,6 +79,7 @@ public class CardsServiceImpl implements ICardsService {
         CardsMapper.mapToCards(cardsDTO,cards);
         cardsRepository.save(cards);
         logger.debug("Updated card with cardNumber: {}", cardsDTO.getCardNumber());
+        meterRegistry.counter("cards.operations","operation","updated").increment();
         return true;
     }
 
@@ -87,6 +91,7 @@ public class CardsServiceImpl implements ICardsService {
         );
         cardsRepository.deleteById(card.getCardId());
         logger.debug("Deleted card with cardNumber: {}", card.getCardNumber());
+        meterRegistry.counter("cards.operations","operation","deleted").increment();
         return true;
     }
 

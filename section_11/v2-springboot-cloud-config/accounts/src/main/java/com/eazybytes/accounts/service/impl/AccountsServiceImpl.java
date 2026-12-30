@@ -8,6 +8,7 @@ import java.util.Random;
 import com.eazybytes.accounts.dto.AccountsDTO;
 import com.eazybytes.accounts.exception.ResourceNotFoundException;
 import com.eazybytes.accounts.mapper.AccountsMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cglib.core.Local;
@@ -32,6 +33,7 @@ public class AccountsServiceImpl implements IAccountsService {
     private AccountsRepository accountsRepository;
     private CustomerRepository customerRepository;
     private static final Logger logger = LoggerFactory.getLogger(IAccountsService.class);
+    private MeterRegistry meterRegistry;
 
     @Override
     public void CreateAccount(CustomerDTO customerDTO) {
@@ -40,12 +42,16 @@ public class AccountsServiceImpl implements IAccountsService {
         Customer customer = CustomerMapper.maptoCustomer(customerDTO, new Customer());
         Optional<Customer> optionalCustomer = customerRepository.findByMobileNumber(customer.getMobileNumber());
         if (optionalCustomer.isPresent()){
+            logger.warn("Customer already registered with mobileNumber:{}",customerDTO.getMobileNumber());
             throw new CustomerAlreadyExistsException("Customer with mobile number " + customer.getMobileNumber() + " already exists.");
         }
 //        customer.setCreatedAt(LocalDateTime.now());
 //        customer.setCreatedBy("Anonymous");
         Customer savedCustomer = customerRepository.save(customer);
-        accountsRepository.save(createNewAccount(savedCustomer));
+        Accounts newAccount    = accountsRepository.save(createNewAccount(savedCustomer));
+        logger.debug("Created new Account with accountNumber:{}, for customerId:{}",newAccount.getAccountNumber(),
+                savedCustomer.getCustomerId());
+        meterRegistry.counter("accounts.operations","operation","created").increment();
 
     }
 
@@ -105,7 +111,7 @@ public class AccountsServiceImpl implements IAccountsService {
             isUpdated = true;
 
         }
-
+        meterRegistry.counter("accounts.operations","operation","updated").increment();
         return isUpdated;
 
     }
@@ -118,6 +124,7 @@ public class AccountsServiceImpl implements IAccountsService {
         accountsRepository.deleteByCustomerId(customer.getCustomerId());
         customerRepository.deleteById(customer.getCustomerId());
         logger.debug("Deleted account and customer records for customerId:{}", customer.getCustomerId());
+        meterRegistry.counter("accounts.operations","operation","deleted").increment();
         return true;
 
     }
