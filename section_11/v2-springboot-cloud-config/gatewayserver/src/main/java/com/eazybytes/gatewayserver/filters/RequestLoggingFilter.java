@@ -18,9 +18,12 @@ public class RequestLoggingFilter implements GlobalFilter {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         long startTimeMillis = System.currentTimeMillis();
+
         logger.info("Routing request {} {}", exchange.getRequest().getMethod(), exchange.getRequest().getURI());
+
         return chain.filter(exchange).doFinally(signalType -> {
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
+
             logger.info("Completed request {} {} with status {} in {} ms", exchange.getRequest().getMethod(),
                     exchange.getRequest().getURI(), exchange.getResponse().getStatusCode(), durationMillis);
         });
