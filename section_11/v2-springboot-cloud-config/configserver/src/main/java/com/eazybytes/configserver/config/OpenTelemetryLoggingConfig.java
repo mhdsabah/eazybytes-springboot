@@ -13,6 +13,7 @@ public class OpenTelemetryLoggingConfig {
 
     @Bean
     ApplicationListener<ApplicationReadyEvent> openTelemetryAppenderInstaller(OpenTelemetry openTelemetry){
+//        System.out.println("Here --");
         return event -> OpenTelemetryAppender.install(openTelemetry);
     }
 }
