@@ -3,6 +3,8 @@
 spring:
   application:
     name: gatewayserver
+  reactor:
+    context-propogation: auto
   config:
     import: "optional:configserver:http://localhost:8071/"
   cloud:
