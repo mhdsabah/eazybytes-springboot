@@ -137,7 +137,7 @@
                 <version>3.5.4</version>
                 <configuration>
                     <to>
-                        <image>sabah7/${project.artifactId}:s10</image>
+                        <image>sabah7/${project.artifactId}:s11</image>
                     </to>
                 </configuration>
             </plugin>
